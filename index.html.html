@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BootSignal — 정보구조도 & 시퀀스 다이어그램</title>
+<style>
+  :root {
+    --navy: #0f3460;
+    --navy-dark: #16213e;
+    --green: #2d6a4f;
+    --blue: #1565c0;
+    --purple: #6a1b9a;
+    --orange: #bf360c;
+    --teal: #00695c;
+    --red: #c62828;
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1a1a2e;
+    --sub: #666;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: var(--navy-dark); border-bottom: 2px solid #e94560; display: flex; align-items: center; gap: 0; padding: 0 24px; height: 52px; }
+  .nav-logo { color: #fff; font-size: 15px; font-weight: 700; margin-right: 28px; white-space: nowrap; }
+  .nav-logo span { color: #e94560; }
+  .nav-links { display: flex; gap: 4px; overflow-x: auto; }
+  .nav-links a { color: #ccc; font-size: 13px; padding: 6px 14px; border-radius: 6px; text-decoration: none; white-space: nowrap; transition: background .15s; }
+  .nav-links a:hover, .nav-links a.active { background: rgba(233,69,96,.25); color: #fff; }
+
+  /* LAYOUT */
+  main { max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; }
+  .page-title { font-size: 24px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--sub); margin-bottom: 36px; }
+
+  /* SECTION */
+  section { margin-bottom: 56px; scroll-margin-top: 70px; }
+  .section-title { font-size: 16px; font-weight: 700; color: var(--navy); border-left: 4px solid #e94560; padding-left: 12px; margin-bottom: 18px; }
+
+  /* CARD */
+  .card { background: var(--card); border-radius: 14px; padding: 28px; box-shadow: 0 2px 16px rgba(0,0,0,.07); overflow-x: auto; }
+
+  /* IA */
+  .ia-tree { display: flex; gap: 12px; align-items: flex-start; min-width: 980px; }
+  .ia-root { background: var(--navy); color: #fff; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 700; text-align: center; white-space: nowrap; align-self: center; }
+  .ia-connector { color: #aaa; font-size: 20px; align-self: center; padding: 0 2px; }
+  .ia-col { display: flex; flex-direction: column; gap: 10px; }
+  .ia-group { border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; min-width: 140px; }
+  .ia-gh { padding: 7px 12px; font-size: 12px; font-weight: 700; text-align: center; color: #fff; }
+  .ia-item { padding: 5px 12px; font-size: 11.5px; border-bottom: 1px solid #f0f0f0; background: #fff; color: #333; }
+  .ia-item:last-child { border-bottom: none; }
+  .ia-item.sub { padding-left: 22px; color: #555; background: #fafafa; font-size: 11px; }
+  .ia-item.sub::before { content: "└ "; color: #bbb; }
+  .ia-item.sub2 { padding-left: 32px; color: #777; background: #f5f5f5; font-size: 10.5px; }
+  .ia-item.sub2::before { content: "└ "; color: #ccc; }
+
+  /* SVG */
+  svg.seq { min-width: 820px; width: 100%; display: block; }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--sub); }
+  .legend-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+
+  /* NOTE BOX */
+  .note { background: #fff8e1; border: 1px solid #ffc107; border-radius: 8px; padding: 10px 16px; font-size: 12px; color: #5d4037; margin-top: 14px; line-height: 1.7; }
+
+  /* BADGE */
+  .badge { display: inline-block; background: #e3f2fd; color: #1565c0; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+  .badge.warn { background: #fff3e0; color: #bf360c; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Boot<span>Signal</span></div>
+  <div class="nav-links">
+    <a href="#ia" class="active">정보구조도 (IA)</a>
+    <a href="#seq0">시퀀스 0 — 과정 탐색·리뷰</a>
+    <a href="#seqA">시퀀스 A — 인증 리뷰</a>
+    <a href="#seqB">시퀀스 B — 데이터 파이프라인</a>
+  </div>
+</nav>
+
+<main>
+  <h1 class="page-title">BootSignal — 정보구조도 & 시퀀스 다이어그램</h1>
+  <p class="page-sub">기준: 프론트엔드 페이지 경로 문서 · 기획서 v0606 · WBS v2.1 · 발표 스크립트</p>
+
+  <!-- ===================== IA ===================== -->
+  <section id="ia">
+    <div class="section-title">정보구조도 (Information Architecture)</div>
+    <div class="card">
+      <div class="ia-tree">
+
+        <div>
+          <div class="ia-root">BootSignal<br><span style="font-size:10px;font-weight:400">/</span></div>
+        </div>
+
+        <div class="ia-connector">→</div>
+
+        <div class="ia-col">
+          <div class="ia-group">
+            <div class="ia-gh" style="background:#37474f">인증 (Auth)</div>
+            <div class="ia-item">/login</div>
+            <div class="ia-item">/signup</div>
+          </div>
+          <div class="ia-group">
+            <div class="ia-gh" style="background:var(--teal)">고객센터 (Support)</div>
+            <div class="ia-item">/support/notices</div>
+            <div class="ia-item">/support/certification</div>
+          </div>
+        </div>
+
+        <div class="ia-connector">→</div>
+
+        <div class="ia-col">
+          <div class="ia-group">
+            <div class="ia-gh" style="background:var(--green)">과정 조회 (Course)</div>
+            <div class="ia-item">/courses</div>
+            <div class="ia-item sub">/courses/compare</div>
+            <div class="ia-item sub">/courses/:courseId</div>
+            <div class="ia-item sub2">리뷰 목록 / 작성</div>
+            <div class="ia-item sub2">조건별 통계 차트</div>
+            <div class="ia-item sub2">세션(기수) 정보</div>
+            <div class="ia-item sub2">AI 리뷰 요약</div>
+          </div>
+        </div>
+
+        <div class="ia-connector">→</div>
+
+        <div class="ia-col">
+          <div class="ia-group">
+            <div class="ia-gh" style="background:var(--blue)">마이페이지 (Dashboard)</div>
+            <div class="ia-item">/dashboard</div>
+            <div class="ia-item sub">/dashboard/favorites</div>
+            <div class="ia-item sub">/dashboard/posts</div>
+            <div class="ia-item sub">/dashboard/schedule</div>
+            <div class="ia-item sub">/dashboard/profile</div>
+            <div class="ia-item sub">/dashboard/inquiries</div>
+            <div class="ia-item sub">/dashboard/portfolio (AI)</div>
+          </div>
+        </div>
+
+        <div class="ia-connector">→</div>
+
+        <div class="ia-col">
+          <div class="ia-group">
+            <div class="ia-gh" style="background:var(--purple)">커뮤니티 (Community)</div>
+            <div class="ia-item">/community/posts</div>
+            <div class="ia-item sub">/community/posts/new</div>
+            <div class="ia-item sub">/community/posts/:id</div>
+            <div class="ia-item">/community/qna</div>
+            <div class="ia-item sub">/community/qna/new</div>
+            <div class="ia-item sub">/community/qna/:id</div>
+            <div class="ia-item">/community/recruit</div>
+            <div class="ia-item sub">/community/recruit/new</div>
+            <div class="ia-item sub">/community/recruit/:id</div>
+            <div class="ia-item">/community/article</div>
+          </div>
+        </div>
+
+        <div class="ia-connector">→</div>
+
+        <div class="ia-col">
+          <div class="ia-group">
+            <div class="ia-gh" style="background:var(--red)">관리자 (Admin)</div>
+            <div class="ia-item">/admin (대시보드)</div>
+            <div class="ia-item sub">/admin/reviews</div>
+            <div class="ia-item sub">/admin/certifications</div>
+            <div class="ia-item sub">/admin/inquiries</div>
+            <div class="ia-item sub">/admin/reports</div>
+            <div class="ia-item sub">/admin/notices</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SEQ 0 ===================== -->
+  <section id="seq0">
+    <div class="section-title">시퀀스 0 — 핵심 흐름: 과정 탐색 → 리뷰 작성 → AI 요약</div>
+    <div class="card">
+<svg class="seq" viewBox="0 0 900 680" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a0" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#555"/></marker>
+    <marker id="a0r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#999"/></marker>
+    <marker id="a0ai" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#c62828"/></marker>
+  </defs>
+  <rect x="20" y="10" width="100" height="34" rx="6" fill="#2d6a4f"/>
+  <text x="70" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">사용자</text>
+  <rect x="190" y="10" width="120" height="34" rx="6" fill="#1565c0"/>
+  <text x="250" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">브라우저 (React)</text>
+  <rect x="390" y="10" width="130" height="34" rx="6" fill="#0f3460"/>
+  <text x="455" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">Spring Boot BE</text>
+  <rect x="600" y="10" width="100" height="34" rx="6" fill="#4a1942"/>
+  <text x="650" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">MySQL DB</text>
+  <rect x="760" y="10" width="110" height="34" rx="6" fill="#bf360c"/>
+  <text x="815" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">OpenAI API</text>
+  <line x1="70" y1="44" x2="70" y2="675" stroke="#2d6a4f" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="250" y1="44" x2="250" y2="675" stroke="#1565c0" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="455" y1="44" x2="455" y2="675" stroke="#0f3460" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="650" y1="44" x2="650" y2="675" stroke="#4a1942" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="815" y1="44" x2="815" y2="675" stroke="#bf360c" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <!-- 과정 목록 -->
+  <rect x="0" y="55" width="900" height="18" fill="#f0f4ff"/>
+  <text x="8" y="68" fill="#1565c0" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">① 과정 목록 조회 (비로그인 가능 · PUBLIC)</text>
+  <line x1="70" y1="84" x2="244" y2="84" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="155" y="80" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">/courses 접속</text>
+  <line x1="250" y1="96" x2="449" y2="96" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="348" y="92" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">GET /api/courses?keyword=&amp;page=0</text>
+  <line x1="455" y1="108" x2="644" y2="108" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="548" y="104" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">SELECT courses (필터 조건)</text>
+  <line x1="644" y1="120" x2="461" y2="120" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="548" y="116" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">PageResponse&lt;CourseListResponse&gt;</text>
+  <line x1="449" y1="132" x2="256" y2="132" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="348" y="128" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">{ success:true, data:{content:[...]} }</text>
+  <line x1="244" y1="144" x2="76" y2="144" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="155" y="140" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">과정 카드 목록 렌더링</text>
+  <!-- 과정 상세 -->
+  <rect x="0" y="158" width="900" height="18" fill="#f0fff4"/>
+  <text x="8" y="171" fill="#2d6a4f" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">② 과정 상세 조회</text>
+  <line x1="70" y1="188" x2="244" y2="188" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="155" y="184" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">과정 카드 클릭</text>
+  <line x1="250" y1="200" x2="449" y2="200" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="348" y="196" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">GET /api/courses/{id}</text>
+  <line x1="455" y1="212" x2="644" y2="212" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="548" y="208" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">SELECT course + sessions + 통계</text>
+  <line x1="644" y1="224" x2="461" y2="224" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="548" y="220" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">CourseDetailResponse</text>
+  <line x1="449" y1="236" x2="256" y2="236" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="348" y="232" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">통계 차트 + 리뷰 목록 렌더링</text>
+  <!-- 로그인 -->
+  <rect x="0" y="252" width="900" height="18" fill="#fff8e1"/>
+  <text x="8" y="265" fill="#bf360c" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">③ 로그인 (리뷰 작성 전 필요)</text>
+  <line x1="70" y1="282" x2="244" y2="282" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="155" y="278" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">/login → ID/PW 입력</text>
+  <line x1="250" y1="294" x2="449" y2="294" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="348" y="290" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">POST /api/auth/login</text>
+  <line x1="455" y1="306" x2="644" y2="306" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="548" y="302" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">SELECT users WHERE email</text>
+  <line x1="644" y1="318" x2="461" y2="318" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <line x1="449" y1="330" x2="256" y2="330" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="348" y="326" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">JWT accessToken 발급</text>
+  <line x1="244" y1="342" x2="76" y2="342" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="155" y="338" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">localStorage 저장</text>
+  <!-- 리뷰 작성 -->
+  <rect x="0" y="358" width="900" height="18" fill="#f3e5f5"/>
+  <text x="8" y="371" fill="#6a1b9a" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">④ 리뷰 작성 (JWT 필요)</text>
+  <line x1="70" y1="388" x2="244" y2="388" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="155" y="384" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">리뷰 작성 버튼 클릭</text>
+  <line x1="250" y1="400" x2="449" y2="400" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="348" y="396" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">POST /api/courses/{id}/reviews + JWT</text>
+  <rect x="418" y="408" width="74" height="18" rx="4" fill="#e8f5e9"/>
+  <text x="455" y="421" text-anchor="middle" fill="#2d6a4f" font-size="10" font-family="Malgun Gothic,sans-serif">JWT 검증</text>
+  <line x1="455" y1="426" x2="644" y2="426" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="548" y="422" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">INSERT reviews</text>
+  <line x1="644" y1="438" x2="461" y2="438" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <line x1="449" y1="450" x2="256" y2="450" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="348" y="446" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">201 Created</text>
+  <line x1="244" y1="462" x2="76" y2="462" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="155" y="458" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">"리뷰 등록 완료" 토스트</text>
+  <!-- AI 요약 -->
+  <rect x="0" y="478" width="900" height="18" fill="#fce4ec"/>
+  <text x="8" y="491" fill="#c62828" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">⑤ AI 리뷰 요약 (보조 기능 · 비동기)</text>
+  <line x1="250" y1="508" x2="449" y2="508" stroke="#c62828" stroke-width="1.5" marker-end="url(#a0ai)"/>
+  <text x="348" y="504" text-anchor="middle" fill="#c62828" font-size="11" font-family="Malgun Gothic,sans-serif">GET /api/courses/{id}/ai-summary</text>
+  <line x1="455" y1="520" x2="644" y2="520" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+  <text x="548" y="516" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">리뷰 데이터 조회</text>
+  <line x1="644" y1="532" x2="461" y2="532" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <line x1="455" y1="544" x2="809" y2="544" stroke="#c62828" stroke-width="1.5" marker-end="url(#a0ai)"/>
+  <text x="632" y="540" text-anchor="middle" fill="#c62828" font-size="11" font-family="Malgun Gothic,sans-serif">프롬프트 전송 (리뷰 요약 요청)</text>
+  <line x1="809" y1="556" x2="461" y2="556" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="632" y="552" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">요약문 반환 (장점/단점/주의점)</text>
+  <line x1="449" y1="568" x2="256" y2="568" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="348" y="564" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">AI 요약 섹션 렌더링</text>
+  <line x1="244" y1="580" x2="76" y2="580" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a0r)"/>
+  <text x="155" y="576" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">요약 텍스트 + 표본 수 표시</text>
+</svg>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#555"></div>요청(실선)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#999"></div>응답(점선)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#c62828"></div>AI 관련 흐름</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2d6a4f"></div>사용자</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1565c0"></div>프론트(React)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#0f3460"></div>백엔드(Spring Boot)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4a1942"></div>MySQL</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#bf360c"></div>OpenAI</div>
+      </div>
+      <div class="note">※ AI는 보조 기능. 표본 10건 미만 시 "데이터 부족" 상태로 표시 / AI 서버 별도 없음 — Spring Boot 내부 AgentHarness → ReviewSummaryAgent 구조</div>
+    </div>
+  </section>
+
+  <!-- ===================== SEQ A ===================== -->
+  <section id="seqA">
+    <div class="section-title">시퀀스 A — 인증 리뷰 흐름 (증빙 제출 → 관리자 승인 → 인증 뱃지)</div>
+    <div class="card">
+<svg class="seq" viewBox="0 0 870 560" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="aA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#555"/></marker>
+    <marker id="aAr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#999"/></marker>
+    <marker id="aAadm" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#c62828"/></marker>
+  </defs>
+  <rect x="10"  y="10" width="100" height="34" rx="6" fill="#2d6a4f"/><text x="60"  y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">사용자</text>
+  <rect x="175" y="10" width="120" height="34" rx="6" fill="#1565c0"/><text x="235" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">브라우저 (React)</text>
+  <rect x="370" y="10" width="130" height="34" rx="6" fill="#0f3460"/><text x="435" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">Spring Boot BE</text>
+  <rect x="578" y="10" width="100" height="34" rx="6" fill="#4a1942"/><text x="628" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">MySQL DB</text>
+  <rect x="738" y="10" width="110" height="34" rx="6" fill="#c62828"/><text x="793" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">관리자</text>
+  <line x1="60"  y1="44" x2="60"  y2="555" stroke="#2d6a4f" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="235" y1="44" x2="235" y2="555" stroke="#1565c0" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="435" y1="44" x2="435" y2="555" stroke="#0f3460" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="628" y1="44" x2="628" y2="555" stroke="#4a1942" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="793" y1="44" x2="793" y2="555" stroke="#c62828" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <!-- 1 -->
+  <rect x="0" y="55" width="870" height="18" fill="#e8f5e9"/>
+  <text x="8" y="68" fill="#2d6a4f" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">① 수강 증빙 자료 제출</text>
+  <line x1="60"  y1="85" x2="229" y2="85" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="143" y="81" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">/dashboard → 인증 신청</text>
+  <line x1="235" y1="97" x2="429" y2="97" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="330" y="93" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">POST /api/certifications (파일 multipart)</text>
+  <rect x="408" y="105" width="150" height="16" rx="4" fill="#fff3cd" stroke="#ffc107" stroke-width="1"/>
+  <text x="483" y="117" text-anchor="middle" fill="#5d4037" font-size="10" font-family="Malgun Gothic,sans-serif">파일 → S3 업로드 (로컬 빈 활성 상태)</text>
+  <line x1="435" y1="121" x2="622" y2="121" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="528" y="117" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">INSERT certification_requests</text>
+  <line x1="622" y1="133" x2="441" y2="133" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/>
+  <line x1="429" y1="145" x2="241" y2="145" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/><text x="330" y="141" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">201 — "심사 중" 상태 표시</text>
+  <!-- 2 -->
+  <rect x="0" y="160" width="870" height="18" fill="#fce4ec"/>
+  <text x="8" y="173" fill="#c62828" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">② 관리자 심사</text>
+  <line x1="793" y1="190" x2="441" y2="190" stroke="#c62828" stroke-width="1.5" marker-end="url(#aAadm)"/><text x="617" y="186" text-anchor="middle" fill="#c62828" font-size="11" font-family="Malgun Gothic,sans-serif">GET /api/admin/certifications</text>
+  <line x1="435" y1="202" x2="622" y2="202" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="528" y="198" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">SELECT certification_requests (PENDING)</text>
+  <line x1="622" y1="214" x2="441" y2="214" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/>
+  <line x1="429" y1="226" x2="787" y2="226" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/><text x="617" y="222" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">목록 렌더링</text>
+  <line x1="793" y1="246" x2="441" y2="246" stroke="#c62828" stroke-width="1.5" marker-end="url(#aAadm)"/><text x="617" y="242" text-anchor="middle" fill="#c62828" font-size="11" font-family="Malgun Gothic,sans-serif">PATCH /api/admin/certifications/{id} (APPROVED)</text>
+  <line x1="435" y1="258" x2="622" y2="258" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="528" y="254" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">UPDATE status=APPROVED, user.certified=true</text>
+  <line x1="622" y1="270" x2="441" y2="270" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/>
+  <line x1="429" y1="282" x2="787" y2="282" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/><text x="617" y="278" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">200 OK</text>
+  <!-- 3 -->
+  <rect x="0" y="298" width="870" height="18" fill="#e3f2fd"/>
+  <text x="8" y="311" fill="#1565c0" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">③ 인증 뱃지 획득 → 인증 리뷰 작성</text>
+  <line x1="60"  y1="328" x2="229" y2="328" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="143" y="324" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">과정 상세 재접속</text>
+  <line x1="235" y1="340" x2="429" y2="340" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="330" y="336" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">GET /api/users/me (JWT)</text>
+  <line x1="435" y1="352" x2="622" y2="352" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="528" y="348" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">SELECT user.certified</text>
+  <line x1="622" y1="364" x2="441" y2="364" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/><text x="528" y="360" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">certified=true</text>
+  <line x1="429" y1="376" x2="241" y2="376" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/><text x="330" y="372" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">인증 리뷰 작성 버튼 활성화</text>
+  <line x1="60"  y1="396" x2="229" y2="396" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="143" y="392" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">인증 리뷰 제출</text>
+  <line x1="235" y1="408" x2="429" y2="408" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="330" y="404" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">POST /api/courses/{id}/reviews (certified)</text>
+  <rect x="408" y="416" width="84" height="18" rx="4" fill="#e8f5e9"/>
+  <text x="450" y="429" text-anchor="middle" fill="#2d6a4f" font-size="10" font-family="Malgun Gothic,sans-serif">인증 여부 체크</text>
+  <line x1="435" y1="434" x2="622" y2="434" stroke="#555" stroke-width="1.5" marker-end="url(#aA)"/><text x="528" y="430" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">INSERT reviews (is_certified=true)</text>
+  <line x1="622" y1="446" x2="441" y2="446" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/>
+  <line x1="429" y1="458" x2="241" y2="458" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/><text x="330" y="454" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">201 Created</text>
+  <line x1="229" y1="470" x2="66"  y2="470" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aAr)"/><text x="143" y="466" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">🔵 "인증 리뷰" 뱃지 표시</text>
+</svg>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#555"></div>요청(실선)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#999"></div>응답(점선)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#c62828"></div>관리자 액션</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2d6a4f"></div>사용자</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1565c0"></div>프론트(React)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#0f3460"></div>백엔드(Spring Boot)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4a1942"></div>MySQL</div>
+      </div>
+      <div class="note">※ 인증 리뷰만 조건별 통계에 반영 / 일반 리뷰는 참고용(통계 미포함)<br>표본 10건 미만 시 "데이터 부족" 표시</div>
+    </div>
+  </section>
+
+  <!-- ===================== SEQ B ===================== -->
+  <section id="seqB">
+    <div class="section-title">시퀀스 B — 데이터 파이프라인 (고용24 수집 → Spring Batch 정제 → 서비스 DB 적재)</div>
+    <div class="card">
+<svg class="seq" viewBox="0 0 880 520" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="aB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#555"/></marker>
+    <marker id="aBr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#999"/></marker>
+    <marker id="aBext" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#bf360c"/></marker>
+  </defs>
+  <rect x="10"  y="10" width="120" height="34" rx="6" fill="#bf360c"/><text x="70"  y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">고용24 API</text>
+  <rect x="200" y="10" width="130" height="34" rx="6" fill="#0f3460"/><text x="265" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">Spring Batch</text>
+  <rect x="410" y="10" width="130" height="34" rx="6" fill="#1565c0"/><text x="475" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">Raw Data DB</text>
+  <rect x="620" y="10" width="130" height="34" rx="6" fill="#2d6a4f"/><text x="685" y="32" text-anchor="middle" fill="#fff" font-size="12" font-family="Malgun Gothic,sans-serif" font-weight="bold">Service DB</text>
+  <line x1="70"  y1="44" x2="70"  y2="515" stroke="#bf360c" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="265" y1="44" x2="265" y2="515" stroke="#0f3460" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="475" y1="44" x2="475" y2="515" stroke="#1565c0" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="685" y1="44" x2="685" y2="515" stroke="#2d6a4f" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <!-- 1 -->
+  <rect x="0" y="55" width="880" height="18" fill="#fbe9e7"/>
+  <text x="8" y="68" fill="#bf360c" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">① 스케줄러 트리거 → 고용24 API 수집</text>
+  <rect x="214" y="75" width="102" height="18" rx="4" fill="#e8eaf6" stroke="#3949ab" stroke-width="1"/>
+  <text x="265" y="88" text-anchor="middle" fill="#1a237e" font-size="10" font-family="Malgun Gothic,sans-serif">@Scheduled 자동 실행</text>
+  <line x1="265" y1="93" x2="76"  y2="93" stroke="#bf360c" stroke-width="1.5" marker-end="url(#aBext)"/><text x="167" y="89" text-anchor="middle" fill="#bf360c" font-size="11" font-family="Malgun Gothic,sans-serif">GET 훈련과정 목록 (HRD API)</text>
+  <line x1="76"  y1="105" x2="259" y2="105" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aBr)"/><text x="167" y="101" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">JSON 원본 데이터</text>
+  <line x1="265" y1="117" x2="76"  y2="117" stroke="#bf360c" stroke-width="1.5" marker-end="url(#aBext)"/><text x="167" y="113" text-anchor="middle" fill="#bf360c" font-size="11" font-family="Malgun Gothic,sans-serif">GET 훈련과정 상세 (과정별 반복)</text>
+  <line x1="76"  y1="129" x2="259" y2="129" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aBr)"/><text x="167" y="125" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">JSON 상세 원본 데이터</text>
+  <!-- 2 -->
+  <rect x="0" y="143" width="880" height="18" fill="#e3f2fd"/>
+  <text x="8" y="156" fill="#1565c0" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">② Raw Data 저장 (원본 보존)</text>
+  <line x1="265" y1="173" x2="469" y2="173" stroke="#555" stroke-width="1.5" marker-end="url(#aB)"/><text x="365" y="169" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">INSERT raw_training_data (원본 그대로)</text>
+  <line x1="469" y1="185" x2="271" y2="185" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aBr)"/>
+  <rect x="325" y="192" width="300" height="16" rx="4" fill="#e8f5e9" stroke="#2d6a4f" stroke-width="1"/>
+  <text x="475" y="204" text-anchor="middle" fill="#1b5e20" font-size="10" font-family="Malgun Gothic,sans-serif">수집 실패·구조 변경 시 원본으로 재처리 가능</text>
+  <!-- 3 -->
+  <rect x="0" y="216" width="880" height="18" fill="#e8f5e9"/>
+  <text x="8" y="229" fill="#2d6a4f" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">③ Batch 정제 — institution / course / course_session 분리</text>
+  <line x1="265" y1="246" x2="469" y2="246" stroke="#555" stroke-width="1.5" marker-end="url(#aB)"/><text x="365" y="242" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">SELECT raw_training_data (미처리)</text>
+  <line x1="469" y1="258" x2="271" y2="258" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aBr)"/>
+  <rect x="200" y="266" width="130" height="52" rx="6" fill="#e8eaf6" stroke="#3949ab" stroke-width="1"/>
+  <text x="265" y="281" text-anchor="middle" fill="#1a237e" font-size="10" font-family="Malgun Gothic,sans-serif">필드명 정규화</text>
+  <text x="265" y="295" text-anchor="middle" fill="#1a237e" font-size="10" font-family="Malgun Gothic,sans-serif">기관/과정/기수 분리</text>
+  <text x="265" y="309" text-anchor="middle" fill="#1a237e" font-size="10" font-family="Malgun Gothic,sans-serif">과정명·기수 정규화</text>
+  <!-- 4 -->
+  <rect x="0" y="326" width="880" height="18" fill="#f3e5f5"/>
+  <text x="8" y="339" fill="#6a1b9a" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">④ 서비스 DB 적재 (UPSERT)</text>
+  <line x1="265" y1="356" x2="679" y2="356" stroke="#555" stroke-width="1.5" marker-end="url(#aB)"/><text x="470" y="352" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">UPSERT institutions</text>
+  <line x1="679" y1="368" x2="271" y2="368" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aBr)"/>
+  <line x1="265" y1="380" x2="679" y2="380" stroke="#555" stroke-width="1.5" marker-end="url(#aB)"/><text x="470" y="376" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">UPSERT courses</text>
+  <line x1="679" y1="392" x2="271" y2="392" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aBr)"/>
+  <line x1="265" y1="404" x2="679" y2="404" stroke="#555" stroke-width="1.5" marker-end="url(#aB)"/><text x="470" y="400" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">UPSERT course_sessions (기수/회차)</text>
+  <line x1="679" y1="416" x2="271" y2="416" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aBr)"/><text x="470" y="412" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">적재 완료</text>
+  <!-- 5 -->
+  <rect x="0" y="430" width="880" height="18" fill="#fff8e1"/>
+  <text x="8" y="443" fill="#f57f17" font-size="11" font-family="Malgun Gothic,sans-serif" font-weight="bold">⑤ 사용자 과정 조회 시 정제된 데이터 사용</text>
+  <line x1="475" y1="460" x2="679" y2="460" stroke="#555" stroke-width="1.5" marker-end="url(#aB)"/><text x="575" y="456" text-anchor="middle" fill="#333" font-size="11" font-family="Malgun Gothic,sans-serif">SELECT courses JOIN course_sessions</text>
+  <line x1="679" y1="472" x2="481" y2="472" stroke="#999" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#aBr)"/><text x="575" y="468" text-anchor="middle" fill="#666" font-size="11" font-family="Malgun Gothic,sans-serif">정제된 과정 데이터 반환</text>
+</svg>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#555"></div>요청(실선)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#999"></div>응답(점선)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#bf360c"></div>고용24 외부 API</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#0f3460"></div>Spring Batch</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1565c0"></div>Raw Data DB</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2d6a4f"></div>Service DB (MySQL)</div>
+      </div>
+      <div class="note">※ 현재 batch.job.enabled=false (배포 환경 자동 실행 비활성)<br>시드 데이터(KDT_data.xlsx, private_course_seed.csv)로 초기 데이터 적재</div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // 스크롤 시 nav 활성 링크 업데이트
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) current = s.id; });
+    links.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+</body>
+</html>
